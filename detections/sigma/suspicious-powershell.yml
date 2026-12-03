@@ -1,0 +1,37 @@
+title: Suspicious PowerShell Encoded / Download Command
+id: 9a2c4d6e-3f5b-4c7a-8d12-pwsh-suspicious01
+status: experimental
+description: >
+  Detects PowerShell executions that use obfuscation or remote-download patterns
+  commonly seen in malware delivery and living-off-the-land attacks (encoded
+  commands, hidden windows, download cradles).
+author: SOC Home Lab
+date: 2026/12/03
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_flags:
+    CommandLine|contains:
+      - '-enc'
+      - '-EncodedCommand'
+      - 'IEX'
+      - 'Invoke-Expression'
+      - 'DownloadString'
+      - 'DownloadFile'
+      - '-w hidden'
+      - '-WindowStyle Hidden'
+      - 'FromBase64String'
+  condition: selection_image and selection_flags
+falsepositives:
+  - Some legitimate admin scripts and software installers
+level: high

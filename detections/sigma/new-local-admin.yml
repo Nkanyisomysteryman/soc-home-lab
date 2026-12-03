@@ -1,0 +1,29 @@
+title: New Local Account Added to Administrators Group
+id: 2b8e1f4c-6d3a-4b9e-a7c5-newadmin0001
+status: experimental
+description: >
+  Detects creation of a new local user and/or addition of an account to the
+  local Administrators group, a common persistence and privilege-escalation
+  technique following initial access.
+author: SOC Home Lab
+date: 2026/12/03
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+tags:
+  - attack.persistence
+  - attack.t1136.001
+  - attack.privilege_escalation
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_create:
+    EventID: 4720          # A user account was created
+  selection_addadmin:
+    EventID: 4732          # A member was added to a security-enabled local group
+    TargetGroupName: 'Administrators'
+  condition: selection_create or selection_addadmin
+falsepositives:
+  - Legitimate IT administration and onboarding
+  - Approved software that provisions service accounts
+level: high

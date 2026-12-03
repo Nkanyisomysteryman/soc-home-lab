@@ -1,0 +1,27 @@
+title: SSH Brute Force Attempt
+id: 7f3b1e2a-1c4d-4a8b-9e21-ssh-bruteforce01
+status: experimental
+description: >
+  Detects a high number of failed SSH authentication attempts from a single
+  source in a short window, indicating a brute-force or password-spraying attack.
+author: SOC Home Lab
+date: 2026/12/03
+references:
+  - https://attack.mitre.org/techniques/T1110/
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1110.001
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    - 'Failed password for'
+    - 'authentication failure'
+  timeframe: 1m
+  condition: selection | count() by src_ip > 10
+falsepositives:
+  - Legitimate users repeatedly mistyping passwords
+  - Misconfigured automation or backup jobs
+level: medium
